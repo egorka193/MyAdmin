@@ -1,9 +1,15 @@
 import type { AuthProvider } from 'react-admin';
 
-const API_BASE = 'https://internship-react-admin.purrweb.net';
+console.log('Environment variables:', import.meta.env);
+console.log('VITE_API_URL:', import.meta.env.VITE_API_URL);
 
-const TOKEN_KEY = 'admin_token';
-const USER_KEY = 'admin_user';
+const API_BASE = import.meta.env.VITE_API_URL || 'https://internship-react-admin.purrweb.net';
+const TOKEN_KEY = import.meta.env.VITE_AUTH_TOKEN_KEY || 'admin_token';
+const USER_KEY = import.meta.env.VITE_USER_KEY || 'admin_user';
+
+if (!API_BASE) {
+  throw new Error('VITE_API_URL is not defined in environment variables');
+}
 
 export const signIn = async (email: string, password: string) => {
   const res = await fetch(`${API_BASE}/auth/admin/sign-in`, {
@@ -23,11 +29,11 @@ export const signIn = async (email: string, password: string) => {
   const token = body.accessToken;
 
   if (!token) {
-    throw new Error('Token not found in login response — проверь структуру ответа');
+    throw new Error('Token not found in login response');
   }
 
   localStorage.setItem(TOKEN_KEY, token);
-  console.log('Saved token:', localStorage.getItem(TOKEN_KEY));
+  console.log('Saved token to:', TOKEN_KEY);
   if (body.user) {
     localStorage.setItem(USER_KEY, JSON.stringify(body.user));
   }
@@ -36,6 +42,7 @@ export const signIn = async (email: string, password: string) => {
 };
 
 export const getToken = () => localStorage.getItem(TOKEN_KEY);
+
 export const logout = () => {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);

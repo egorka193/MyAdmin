@@ -1,18 +1,38 @@
+/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { DataProvider, DeleteParams, GetListParams, GetManyParams, RaRecord } from "react-admin";
 import { fetchWithAuth } from "./fetchWithAuth";
 
-const API_URL = "https://internship-react-admin.purrweb.net";
+const API_URL = import.meta.env.VITE_API_URL;
+
+if (!API_URL) {
+  throw new Error('VITE_API_URL is not defined in environment variables');
+}
 
 export const dataProvider: DataProvider = {
   getList: async (resource, params: GetListParams) => {
     const page = params.pagination?.page ?? 1;
     const perPage = params.pagination?.perPage ?? 10;
-  
-    const url = `${API_URL}/${resource}?page=${page}&limit=${perPage}`;
-    console.log("GET LIST URL:", url);
+    
+    let url = `${API_URL}/${resource}?page=${page}&limit=${perPage}`;
+    
+    if (params.filter) {
+      
+      Object.keys(params.filter).forEach(key => {
+        if (params.filter[key]) {
+          if (key === 'roleId') {
+            url += `&roleName=${encodeURIComponent(params.filter[key])}`;
+          } 
+          else if (key === 'q') {
+            url += `&firstName=${encodeURIComponent(params.filter[key])}`;
+            console.log('🔍 SEARCHING FOR:', params.filter[key]);
+          }
+        }
+      });
+    }
   
     const res = await fetchWithAuth(url);
+    
     const json = await res.json();
   
     return {
@@ -37,10 +57,39 @@ export const dataProvider: DataProvider = {
   },
 
   update: async (resource, params) => {
+    let cleanData;
+    
+    if (resource === 'departments') {
+      const { id, createdAt, updatedAt, ...rest } = params.data;
+      void id, void createdAt, void updatedAt; 
+      cleanData = rest;
+    } else if (resource === 'users') {
+      const { 
+        id, 
+        createdAt, 
+        updatedAt, 
+        avatarUrl, 
+        role,
+        ...rest 
+      } = params.data;
+      void id, void createdAt, void updatedAt, void avatarUrl, void role;
+      cleanData = rest;
+    } else {
+      const { id, createdAt, updatedAt, ...rest } = params.data;
+      void id, void createdAt, void updatedAt;
+      cleanData = rest;
+    }
+    
     const res = await fetchWithAuth(`${API_URL}/${resource}/${params.id}`, {
-      method: "PUT",
-      body: JSON.stringify(params.data),
+      method: "PATCH",
+      body: JSON.stringify(cleanData),
     });
+  
+    if (!res.ok) {
+      const errorText = await res.text();
+      throw new Error(`Update failed: ${res.status} - ${errorText}`);
+    }
+  
     const json = await res.json();
     return { data: json.data ?? json };
   },
@@ -49,16 +98,19 @@ export const dataProvider: DataProvider = {
     resource: string,
     params: DeleteParams<RecordType>
   ) => {
-    await fetch(`${API_URL}/${resource}/${params.id}`, { method: "DELETE" });
+    await fetchWithAuth(`${API_URL}/${resource}/${params.id}`, { 
+      method: "DELETE" 
+    });
     
-    // приводим к нужному типу
     const data: RecordType = { id: params.id } as RecordType;
     return { data };
   },
 
   getMany: async (resource, params: GetManyParams) => {
     const data = await Promise.all(
-      params.ids.map(id => fetchWithAuth(`${API_URL}/${resource}/${id}`).then(res => res.json()))
+      params.ids.map(id => 
+        fetchWithAuth(`${API_URL}/${resource}/${id}`).then(res => res.json())
+      )
     );
     return { data: data.map(d => d.data ?? d) };
   },
