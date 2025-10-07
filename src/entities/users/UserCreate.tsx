@@ -8,6 +8,7 @@ import {
   FileField,
   required 
 } from 'react-admin';
+import { ImageInputWithCrop } from '../../shared/ui/ImageCropper/ImageInputWithCrop';
 
 const roleChoices = [
   { id: '9b706fef-f2a3-498b-8b9d-3deb4018ffd3', name: 'Фраер' },
@@ -31,10 +32,8 @@ export const UserCreate = () => (
         fullWidth
       />
       
-      <FileInput source="avatar" label="Аватарка">
-        <FileField source="src" title="title" />
-      </FileInput>
-
+      <ImageInputWithCrop source="avatar" label="Аватарка" />
+      
       <FileInput source="documents" label="Документы" multiple>
         <FileField source="src" title="title" />
       </FileInput>

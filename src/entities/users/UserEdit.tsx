@@ -9,6 +9,7 @@ import {
   ImageField,
   required 
 } from 'react-admin';
+import { ImageInputWithCrop } from '../../shared/ui/ImageCropper/ImageInputWithCrop';
 
 const roleChoices = [
   { id: '9b706fef-f2a3-498b-8b9d-3deb4018ffd3', name: 'Фраер' },
@@ -17,10 +18,9 @@ const roleChoices = [
 ];
 
 export const UserEdit = () => (
-  <Edit title="Редактирование пользователя" redirect="list">
+  <Edit>
     <SimpleForm>
-      <ImageField source="avatarUrl" label="Текущая аватарка" />
-      
+      <TextInput source="id" disabled fullWidth />
       <TextInput source="firstName" label="Имя" validate={[required()]} fullWidth />
       <TextInput source="lastName" label="Фамилия" validate={[required()]} fullWidth />
       <TextInput source="email" label="Email" type="email" validate={[required()]} fullWidth />
@@ -33,11 +33,11 @@ export const UserEdit = () => (
         validate={[required()]}
         fullWidth
       />
-      
-      <FileInput source="avatar" label="Новая аватарка">
-        <FileField source="src" title="title" />
-      </FileInput>
 
+      <ImageField source="avatarUrl" label="Текущий аватар" />
+      
+      <ImageInputWithCrop source="avatar" label="Новый аватар" />
+      
       <FileInput source="documents" label="Документы" multiple>
         <FileField source="src" title="title" />
       </FileInput>

@@ -48,31 +48,63 @@ export const dataProvider: DataProvider = {
   },
 
   create: async (resource, params) => {
+    const cleanData = { ...params.data };
+    
+    delete cleanData.avatar;
+    delete cleanData.documents;
+    delete cleanData.avatarUrl;
+    delete cleanData.imageUrl;
+    delete cleanData.imageKey;
+    
+    if (resource === 'users') {
+      delete cleanData.role;
+      delete cleanData.department;
+    }
+    
+    
     const res = await fetchWithAuth(`${API_URL}/${resource}`, {
       method: "POST",
-      body: JSON.stringify(params.data),
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(cleanData),
     });
+    
+    if (!res.ok) {
+      const errorText = await res.text();
+      throw new Error(`Create failed: ${res.status} - ${errorText}`);
+    }
+    
     const json = await res.json();
     return { data: json.data ?? json };
   },
 
   update: async (resource, params) => {
+
     let cleanData;
     
     if (resource === 'departments') {
-      const { id, createdAt, updatedAt, ...rest } = params.data;
-      void id, void createdAt, void updatedAt; 
+      const { 
+        id, 
+        createdAt, 
+        updatedAt, 
+        avatarUrl, 
+        imageUrl,
+        ...rest 
+      } = params.data;
+      void id, void createdAt, void updatedAt, void avatarUrl, void imageUrl; 
       cleanData = rest;
     } else if (resource === 'users') {
       const { 
         id, 
         createdAt, 
         updatedAt, 
-        avatarUrl, 
+        avatarUrl,
         role,
+        department,
         ...rest 
       } = params.data;
-      void id, void createdAt, void updatedAt, void avatarUrl, void role;
+      void id, void createdAt, void updatedAt, void avatarUrl, void role, void department;
       cleanData = rest;
     } else {
       const { id, createdAt, updatedAt, ...rest } = params.data;
@@ -82,14 +114,17 @@ export const dataProvider: DataProvider = {
     
     const res = await fetchWithAuth(`${API_URL}/${resource}/${params.id}`, {
       method: "PATCH",
+      headers: {
+        'Content-Type': 'application/json',
+      },
       body: JSON.stringify(cleanData),
     });
-  
+
     if (!res.ok) {
       const errorText = await res.text();
       throw new Error(`Update failed: ${res.status} - ${errorText}`);
     }
-  
+
     const json = await res.json();
     return { data: json.data ?? json };
   },
