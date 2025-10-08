@@ -8,7 +8,6 @@ import {
   ChipField,
   EditButton,
   DeleteButton,
-  useRecordContext,
   FunctionField,
 } from 'react-admin';
 import { Stack } from '@mui/material';
@@ -21,9 +20,8 @@ const RoleActions = () => (
 );
 
 const PermissionsField = () => {
-  const record = useRecordContext();
   return (
-    <ArrayField source="permissions">
+    <ArrayField source="rights">
       <SingleFieldList>
         <FunctionField
           render={(permission: any) => (
@@ -48,7 +46,7 @@ export const RoleList = () => (
       <PermissionsField />
       <FunctionField
         label="Кол-во прав"
-        render={(record: any) => record.permissions?.length || 0}
+        render={(record: any) => record.rights?.length || 0}
       />
       <TextField source="createdAt" label="Создана" />
       <EditButton />

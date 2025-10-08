@@ -4,7 +4,6 @@ import { uploadFile } from './s3Upload';
 
 export const processImages = async (params: any) => {
   if (params.data.avatar && params.data.avatar.rawFile instanceof File) {
-    console.log('🖼️ Processing avatar file:', params.data.avatar.rawFile.name);
     
     const fileKey = await uploadFile({
       file: params.data.avatar.rawFile,

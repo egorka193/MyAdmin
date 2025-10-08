@@ -17,7 +17,6 @@ export const dataProvider: DataProvider = {
     let url = `${API_URL}/${resource}?page=${page}&limit=${perPage}`;
     
     if (params.filter) {
-      
       Object.keys(params.filter).forEach(key => {
         if (params.filter[key]) {
           if (key === 'roleId') {
@@ -25,16 +24,20 @@ export const dataProvider: DataProvider = {
           } 
           else if (key === 'q') {
             url += `&firstName=${encodeURIComponent(params.filter[key])}`;
-            console.log('🔍 SEARCHING FOR:', params.filter[key]);
           }
         }
       });
     }
-  
+    
     const res = await fetchWithAuth(url);
     
-    const json = await res.json();
-  
+    let responseText = '';
+    if (resource === 'permissions') {
+      responseText = await res.text();
+    }
+    
+    const json = resource === 'permissions' ? JSON.parse(responseText) : await res.json();
+    
     return {
       data: json.data ?? json,
       total: json.meta?.total ?? (json.data?.length ?? json.length ?? 0),
@@ -59,6 +62,12 @@ export const dataProvider: DataProvider = {
     if (resource === 'users') {
       delete cleanData.role;
       delete cleanData.department;
+    }
+
+    if (resource === 'roles' && cleanData.rights) {
+      cleanData.rights = cleanData.rights.map((right: string) => ({
+        name: right
+      }));
     }
     
     
@@ -110,6 +119,12 @@ export const dataProvider: DataProvider = {
       const { id, createdAt, updatedAt, ...rest } = params.data;
       void id, void createdAt, void updatedAt;
       cleanData = rest;
+    }
+
+    if (resource === 'roles' && cleanData.rights) {
+      cleanData.rights = cleanData.rights.map((right: string) => ({
+        name: right
+      }));
     }
     
     const res = await fetchWithAuth(`${API_URL}/${resource}/${params.id}`, {

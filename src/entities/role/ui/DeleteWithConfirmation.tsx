@@ -14,8 +14,14 @@ import {
 } from '@mui/material';
 import { useState } from 'react';
 
+interface Role {
+  id: string;
+  name: string;
+  permissions?: Array<{ id: string; name: string }>;
+}
+
 export const DeleteWithConfirmation = () => {
-  const record = useRecordContext();
+  const record = useRecordContext<Role>();
   const [open, setOpen] = useState(false);
   const [deleteOne, { isLoading }] = useDelete();
   const redirect = useRedirect();
@@ -25,6 +31,11 @@ export const DeleteWithConfirmation = () => {
   const handleClose = () => setOpen(false);
 
   const handleDelete = () => {
+    if (!record?.id) {
+      notify('Не удалось найти роль для удаления', { type: 'error' });
+      return;
+    }
+
     deleteOne(
       'roles',
       { id: record.id },
@@ -33,13 +44,22 @@ export const DeleteWithConfirmation = () => {
           notify('Роль успешно удалена');
           redirect('/roles');
         },
-        onError: (error) => {
-          notify(`Ошибка при удалении: ${error.message}`, { type: 'error' });
+        onError: (error: unknown) => {
+          const errorMessage = error instanceof Error 
+            ? error.message 
+            : 'Произошла неизвестная ошибка';
+          notify(`Ошибка при удалении: ${errorMessage}`, { type: 'error' });
         },
       }
     );
     handleClose();
   };
+
+  if (!record) {
+    return null;
+  }
+
+  const permissionsCount = record.permissions?.length || 0;
 
   return (
     <>
@@ -62,9 +82,9 @@ export const DeleteWithConfirmation = () => {
         </DialogTitle>
         <DialogContent>
           <DialogContentText id="alert-dialog-description">
-            Вы уверены, что хотите удалить роль <strong>"{record?.name}"</strong>?
-            {record?.permissions?.length > 0 && (
-              <><br />Эта роль содержит {record.permissions.length} прав доступа.</>
+            Вы уверены, что хотите удалить роль <strong>"{record.name}"</strong>?
+            {permissionsCount > 0 && (
+              <><br />Эта роль содержит {permissionsCount} прав доступа.</>
             )}
             <br /><br />
             <strong>Это действие нельзя отменить.</strong>

@@ -1,4 +1,3 @@
-// entities/role/ui/RoleCreate/RoleCreate.tsx
 import { Create, useNotify, useRedirect } from 'react-admin';
 import { RoleForm } from './RoleForm';
 
@@ -12,8 +11,11 @@ export const RoleCreate = () => {
   };
 
   return (
-    <Create title="Создание роли">
-      <RoleForm onSuccess={onSuccess} />
+    <Create 
+      title="Создание роли"
+      mutationOptions={{ onSuccess }}
+    >
+      <RoleForm />
     </Create>
   );
 };

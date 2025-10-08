@@ -3,35 +3,41 @@ import {
   TextInput,
   required,
   SelectArrayInput,
-  useGetList,
 } from 'react-admin';
-import { Box, Typography } from '@mui/material';
+import { Box, Typography, Alert } from '@mui/material';
 
-interface RoleFormProps {
-  onSuccess?: () => void;
-}
+const MOCK_ROLES = [
+  { id: 'Сдать назад', name: 'Сдать назад' },
+  { id: 'Посмотреть в глаза', name: 'Посмотреть в глаза' },
+  { id: 'Катить не по масти', name: 'Катить не по масти' },
+  { id: 'Командовать', name: 'Командовать' },
+  { id: 'Требовать устанавливать MAX', name: 'Требовать устанавливать MAX' },
+  { id: 'GitPulloCommito', name: 'GitPulloCommito' },
+  { id: 'MergeConflicto', name: 'MergeConflicto' },
+  { id: 'role:delete', name: 'role:delete - Удаление ролей' },
+  { id: 'role:write', name: 'role:write - Редактирование ролей' },
+  { id: 'user:write', name: 'user:write - Редактирование пользователей' },
+  { id: 'user:read', name: 'user:read - Просмотр пользователей' },
+  { id: 'user:delete', name: 'user:delete - Удаление пользователей' },
+  { id: 'department:read', name: 'department:read - Просмотр отделов' },
+  { id: 'department:write', name: 'department:write - Редактирование отделов' },
+  { id: 'department:delete', name: 'department:delete - Удаление отделов' },
+];
 
 const PermissionsSection = () => {
-  const { data: permissions, isLoading } = useGetList('permissions', {
-    pagination: { page: 1, perPage: 1000 },
-    sort: { field: 'module', order: 'ASC' },
-  });
-
-  if (isLoading) return <div>Загрузка прав...</div>;
-
-  const permissionChoices = permissions?.map(permission => ({
-    id: permission.id,
-    name: `${permission.module} - ${permission.name}`,
-  })) || [];
-
   return (
     <Box sx={{ mb: 3 }}>
       <Typography variant="h6" gutterBottom>
         Права доступа
       </Typography>
+      
+      <Alert severity="info" sx={{ mb: 2 }}>
+        Используются демо-данные для тестирования
+      </Alert>
+
       <SelectArrayInput
-        source="permissionIds"
-        choices={permissionChoices}
+        source="rights"
+        choices={MOCK_ROLES}
         optionText="name"
         optionValue="id"
         label="Выберите права"
@@ -41,9 +47,9 @@ const PermissionsSection = () => {
   );
 };
 
-export const RoleForm = (props: RoleFormProps) => {
+export const RoleForm = () => {
   return (
-    <SimpleForm {...props}>
+    <SimpleForm>
       <TextInput
         source="name"
         label="Название роли"

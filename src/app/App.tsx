@@ -1,4 +1,3 @@
-
 import { Admin, Resource } from "react-admin";
 import { authProvider } from "../shared/api/authProvider";
 import { LoginPage } from "../pages/login/LoginPage";
@@ -9,6 +8,9 @@ import { DepartmentCreate } from "../entities/departmens/DepartmentCreate.tsx";
 import { UserEdit } from "../entities/users/UserEdit.tsx";
 import { UserCreate } from "../entities/users/UserCreate.tsx";
 import { dataProviderWithCallbacks } from "../shared/api/dataProviderWithCallbacks.ts";
+import { RoleList } from "../entities/role/ui/RoleList.tsx";
+import { RoleEdit } from "../entities/role/ui/RoleEdit.tsx";
+import { RoleCreate } from "../entities/role/ui/RoleCreate.tsx";
 
 export const App = () => (
   <Admin
@@ -27,6 +29,13 @@ export const App = () => (
       list={UserList} 
       edit={UserEdit}
       create={UserCreate}
+    />
+    <Resource 
+      name="roles" 
+      list={RoleList} 
+      edit={RoleEdit}
+      create={RoleCreate}
+      recordRepresentation="name"
     />
   </Admin>
 );

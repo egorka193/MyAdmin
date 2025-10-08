@@ -1,7 +1,6 @@
-
 import { Edit, useNotify, useRedirect } from 'react-admin';
 import { RoleForm } from './RoleForm';
-import { DeleteWithConfirmation } from './DeleteConfirmation';
+import { DeleteWithConfirmation } from './DeleteWithConfirmation';
 
 export const RoleEdit = () => {
   const notify = useNotify();
@@ -13,8 +12,12 @@ export const RoleEdit = () => {
   };
 
   return (
-    <Edit title="Редактирование роли" actions={<DeleteWithConfirmation />}>
-      <RoleForm onSuccess={onSuccess} />
+    <Edit 
+      title="Редактирование роли" 
+      actions={<DeleteWithConfirmation />}
+      mutationOptions={{ onSuccess }}
+    >
+      <RoleForm />
     </Edit>
   );
 };

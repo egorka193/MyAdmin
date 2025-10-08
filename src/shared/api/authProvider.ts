@@ -1,8 +1,5 @@
 import type { AuthProvider } from 'react-admin';
 
-console.log('Environment variables:', import.meta.env);
-console.log('VITE_API_URL:', import.meta.env.VITE_API_URL);
-
 const API_BASE = import.meta.env.VITE_API_URL || 'https://internship-react-admin.purrweb.net';
 const TOKEN_KEY = import.meta.env.VITE_AUTH_TOKEN_KEY || 'admin_token';
 const USER_KEY = import.meta.env.VITE_USER_KEY || 'admin_user';
@@ -19,7 +16,6 @@ export const signIn = async (email: string, password: string) => {
   });
 
   const body = await res.json();
-  console.log("LOGIN RESPONSE:", body);
 
   if (!res.ok) {
     const message = body?.message ?? 'Login failed';
@@ -33,7 +29,6 @@ export const signIn = async (email: string, password: string) => {
   }
 
   localStorage.setItem(TOKEN_KEY, token);
-  console.log('Saved token to:', TOKEN_KEY);
   if (body.user) {
     localStorage.setItem(USER_KEY, JSON.stringify(body.user));
   }

@@ -1,4 +1,3 @@
-// shared/ui/ImageCropper/ImageInputWithCrop.tsx
 import { useState, useRef } from 'react';
 import { Button, Box, Typography } from '@mui/material';
 import { useInput } from 'react-admin';
@@ -11,7 +10,7 @@ interface ImageInputWithCropProps {
 
 export const ImageInputWithCrop = (props: ImageInputWithCropProps) => {
   const { source, label } = props;
-  const { field } = useInput({ source }); // Исправлено: field вместо input
+  const { field } = useInput({ source });
   
   const [showCropper, setShowCropper] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -22,31 +21,24 @@ export const ImageInputWithCrop = (props: ImageInputWithCropProps) => {
     if (files && files.length > 0) {
       const file = files[0];
       
-      // Проверяем что это изображение
       if (file.type.startsWith('image/')) {
         setSelectedFile(file);
         setShowCropper(true);
-      } else {
-        console.warn('Выбранный файл не является изображением');
       }
     }
   };
 
   const handleCropComplete = (croppedFile: File) => {
-    // Создаем объект для React Admin
     const fileObject = {
       rawFile: croppedFile,
       src: URL.createObjectURL(croppedFile),
       title: croppedFile.name,
     };
-
-    // Сохраняем в форму
-    field.onChange(fileObject); // Исправлено: field.onChange
+    field.onChange(fileObject);
     
     setShowCropper(false);
     setSelectedFile(null);
     
-    // Очищаем input
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
@@ -55,15 +47,13 @@ export const ImageInputWithCrop = (props: ImageInputWithCropProps) => {
   const handleCancelCrop = () => {
     setShowCropper(false);
     setSelectedFile(null);
-    
-    // Очищаем input
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
   };
 
   const handleRemoveImage = () => {
-    field.onChange(null); // Исправлено: field.onChange
+    field.onChange(null);
   };
 
   const triggerFileInput = () => {
@@ -74,7 +64,6 @@ export const ImageInputWithCrop = (props: ImageInputWithCropProps) => {
 
   return (
     <Box sx={{ mb: 2 }}>
-      {/* Скрытый input для выбора файла */}
       <input
         type="file"
         ref={fileInputRef}
@@ -83,15 +72,13 @@ export const ImageInputWithCrop = (props: ImageInputWithCropProps) => {
         style={{ display: 'none' }}
       />
       
-      {/* Заголовок поля */}
       {label && (
         <Typography variant="body2" sx={{ mb: 1, fontWeight: 'bold' }}>
           {label}
         </Typography>
       )}
       
-      {/* Кнопка для выбора файла */}
-      {!field.value?.src && ( // Исправлено: field.value
+      {!field.value?.src && (
         <Button 
           variant="outlined" 
           onClick={triggerFileInput}
@@ -101,12 +88,11 @@ export const ImageInputWithCrop = (props: ImageInputWithCropProps) => {
         </Button>
       )}
 
-      {/* Превью выбранного файла */}
-      {field.value?.src && ( // Исправлено: field.value
+      {field.value?.src && (
         <Box sx={{ mt: 1 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
             <img 
-              src={field.value.src} // Исправлено: field.value
+              src={field.value.src}
               alt="Preview" 
               style={{ 
                 width: 100, 
@@ -117,7 +103,7 @@ export const ImageInputWithCrop = (props: ImageInputWithCropProps) => {
             />
             <Box sx={{ flex: 1 }}>
               <Typography variant="body2">
-                {field.value.title} {/* Исправлено: field.value */}
+                {field.value.title}
               </Typography>
               <Button 
                 size="small" 
@@ -139,7 +125,6 @@ export const ImageInputWithCrop = (props: ImageInputWithCropProps) => {
         </Box>
       )}
 
-      {/* Кроппер */}
       {showCropper && selectedFile && (
         <ImageCropper
           file={selectedFile}
