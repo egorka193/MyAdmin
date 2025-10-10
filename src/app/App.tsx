@@ -11,6 +11,7 @@ import { dataProviderWithCallbacks } from "../shared/api/dataProviderWithCallbac
 import { RoleList } from "../entities/role/ui/RoleList.tsx";
 import { RoleEdit } from "../entities/role/ui/RoleEdit.tsx";
 import { RoleCreate } from "../entities/role/ui/RoleCreate.tsx";
+import { UserShow } from "../entities/users/UserShow.tsx";
 
 export const App = () => (
   <Admin
@@ -27,6 +28,7 @@ export const App = () => (
     <Resource 
       name="users" 
       list={UserList} 
+      show={UserShow}
       edit={UserEdit}
       create={UserCreate}
     />

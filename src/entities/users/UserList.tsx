@@ -1,34 +1,44 @@
-import { 
-  List, 
-  Datagrid, 
-  TextField, 
-  EmailField, 
+import {
+  List,
+  Datagrid,
+  TextField,
+  EmailField,
   EditButton,
   TextInput,
   SelectInput,
-  ImageField,
   DateField,
-  ReferenceField
-} from 'react-admin';
-import { DeleteWithConfirmationButton } from './DeleteWithConfirmationButton';
+  ReferenceField,
+  FunctionField,
+} from "react-admin";
+import { DeleteWithConfirmationButton } from "./DeleteWithConfirmationButton";
+import { Avatar } from "@mui/material";
 
 const userFilters = [
   <TextInput source="q" label="Поиск по имени" alwaysOn />,
-  <SelectInput 
-    source="roleId" 
-    label="Роль" 
+  <SelectInput
+    source="roleId"
+    label="Роль"
     choices={[
-      { id: 'Фраер', name: 'Фраер' },
-      { id: 'Президент', name: 'Президент' },
-      { id: 'Сеньор-помидор', name: 'Сеньор-помидор' },
-    ]} 
-  />
+      { id: "Фраер", name: "Фраер" },
+      { id: "Президент", name: "Президент" },
+      { id: "Сеньор-помидор", name: "Сеньор-помидор" },
+    ]}
+  />,
 ];
 
 export const UserList = () => (
   <List filters={userFilters}>
-    <Datagrid rowClick={false}>
-      <ImageField source="avatarUrl" label="Аватар" />
+    <Datagrid rowClick="show">
+      <FunctionField
+        label="Avatar"
+        render={(record) => (
+          <Avatar
+            src={record.avatarUrl}
+            alt={record.firstName}
+            sx={{ width: 50, height: 50 }}
+          />
+        )}
+      />
       <TextField source="firstName" label="Имя" />
       <TextField source="lastName" label="Фамилия" />
       <ReferenceField source="roleId" reference="roles" label="Роль">
